@@ -134,7 +134,24 @@ function renderizarLista(container, dados) {
             window.location.href = `add.html?id=${encodeURIComponent(item.id)}`;
         });
 
+        const deletar = document.createElement("button");
+        deletar.className="btn-solid theme-danger";
+        deletar.textContent="Remover"
+
+        deletar.addEventListener("click", async () =>{
+            const resp= await fetch(`${SUPABASE_URL}/rest/v1/${TABELA}?id=eq.${encodeURIComponent(item.id)}`,{
+                method:"DELETE",
+                headers:{
+                    "apikey":SUPABASE_PUBLISHABLE_KEY,
+                    "Autorization": `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+                    "Content-Type":"application/json"
+                }
+            });
+            await carregarDados();
+    });
+
         acoes.appendChild(mudar);
+        acoes.appendChild(deletar);
         body.appendChild(acoes);
         card.appendChild(body);
         container.appendChild(card);
