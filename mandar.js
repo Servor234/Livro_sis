@@ -12,13 +12,12 @@ if (but) {
     const nome = document.getElementById("Nome").value.trim();
     const serie = document.getElementById("Serie").value.trim();
     const releitura = document.getElementById("Leitura").checked;
+    const lugar = document.getElementById("Lugar").value.trim();
 
     but.disabled = true;
 
     const ehEdicao = Boolean(id);
-    const url = ehEdicao
-      ? `${SUPABASE_URL}/rest/v1/${TABELA}?id=eq.${encodeURIComponent(id)}`
-      : `${SUPABASE_URL}/rest/v1/${TABELA}`;
+    const url = ehEdicao ? `${SUPABASE_URL}/rest/v1/${TABELA}?id=eq.${encodeURIComponent(id)}` : `${SUPABASE_URL}/rest/v1/${TABELA}`;
 
     try {
       const response = await fetch(url, {
@@ -32,7 +31,8 @@ if (but) {
           nome,
           serie,
           releitura,
-          lido: false
+          lido: false,
+          lugar
         }),
       });
 
@@ -78,6 +78,7 @@ async function carregarLivro(livroId) {
 
     document.getElementById("Nome").value = livro.nome ?? "";
     document.getElementById("Serie").value = livro.serie ?? "";
+    document.getElementById("Lugar").value = livro.lugar ?? "";
     document.getElementById("Leitura").checked = Boolean(livro.releitura);
   } catch (erro) {
     console.error("Erro ao carregar livro:", erro);
