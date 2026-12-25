@@ -59,7 +59,7 @@ async function confirmar(id) {
 
 function criarLinhaInfo(rotulo, valor) {
     const linha = document.createElement("p");
-    linha.className = "card-text mb-1";
+    linha.className = "card-text mb-1 text-break";
 
     const label = document.createElement("span");
     label.className = "text-muted";
@@ -68,6 +68,12 @@ function criarLinhaInfo(rotulo, valor) {
     linha.appendChild(label);
     linha.appendChild(document.createTextNode(valor));
     return linha;
+}
+
+function urlImagemValida(url) {
+    if (typeof url !== "string") return false;
+    const limpa = url.trim();
+    return /^https?:\/\//i.test(limpa) || limpa.startsWith("Assets/");
 }
 
 function renderizarLista(container, dados) {
@@ -91,19 +97,45 @@ function renderizarLista(container, dados) {
         body.className = "card-body";
 
         const titulo = document.createElement("h5");
-        titulo.className = "card-header mb-2 text-break";
+        titulo.className = "card-header mb-0 text-break";
         titulo.textContent = item.nome ?? "";
         card.appendChild(titulo);
 
-        if (item.serie) {
-            body.appendChild(criarLinhaInfo("Série", item.serie));
+        const conteudo = document.createElement("div");
+        conteudo.className = "livro-conteudo";
+
+        if (urlImagemValida(item.imagem)) {
+            const capa = document.createElement("img");
+            capa.className = "livro-capa rounded border";
+            capa.src = item.imagem.trim();
+            capa.alt = item.nome ? `Capa de ${item.nome}` : "Capa do livro";
+            capa.loading = "lazy";
+            capa.addEventListener("error", () => {
+                capa.remove();
+            });
+            conteudo.appendChild(capa);
         }
-        body.appendChild(criarLinhaInfo("Releitura", item.releitura ? "Sim" : "Não"));
-        body.appendChild(criarLinhaInfo("Lido", item.lido ? "Sim" : "Não"));
+
+        const info = document.createElement("div");
+        info.className = "livro-info";
+
+        if (item.serie) {
+            info.appendChild(criarLinhaInfo("Série", item.serie));
+        }
+
+        if (item.lugar) {
+            info.appendChild(criarLinhaInfo("Lugar", item.lugar));
+        }
+
+        info.appendChild(criarLinhaInfo("Releitura", item.releitura ? "Sim" : "Não"));
+        info.appendChild(criarLinhaInfo("Lido", item.lido ? "Sim" : "Não"));
 
         if (item.lido && item.fim) {
-            body.appendChild(criarLinhaInfo("Data", item.fim));
+            info.appendChild(criarLinhaInfo("Data", item.fim));
         }
+
+        conteudo.appendChild(info);
+        body.appendChild(conteudo);
 
         const acoes = document.createElement("div");
         acoes.className = "acoes-livro";
@@ -165,5 +197,43 @@ if (bot) {
         window.location.href = "add.html";
     });
 }
+
+async function carregarDados2(dado) {
+    const container = document.getElementById("listar");
+    if (!container) return;
+
+    container.textContent = "Carregando...";
+
+    try {
+        const response = await fetch(`${SUPABASE_URL}/rest/v1/${TABELA}?serie=ilike.${encodeURIComponent(dado)}&select=*`, {
+            method: "GET",
+            headers: {
+                apikey: SUPABASE_PUBLISHABLE_KEY,
+                "Content-Type": "application/json",
+            },
+        });
+
+        if (!response.ok) {
+            const erroTexto = await response.text();
+            throw new Error(`Erro ${response.status}: ${erroTexto}`);
+        }
+
+        const dados = await response.json();
+        renderizarLista(container, dados);
+    } catch (erro) {
+        console.error("Erro ao buscar dados do Supabase:", erro);
+        container.textContent = `Não foi possível carregar os dados: ${erro.message}`;
+    }
+}
+
+async function carregar2(){
+    const ar=document.getElementById("nome").value;
+    
+    carregarDados2(ar);
+}
+
+const bost=document.getElementById("clicar");
+
+bost.addEventListener("click", carregar2);
 
 document.addEventListener("DOMContentLoaded", carregarDados);

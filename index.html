@@ -9,7 +9,8 @@
     <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-+PW0IDVGGwmpaBQvcXY+W0BcpHpITFB3dSfSoGvDdHtLbrLpSbpGcvtQRM/BJpz+"
         crossorigin="anonymous"></script>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" type="image/png" href="Assets/Livro.png">
     <title>Lista de livros</title>
 </head>
 
@@ -17,18 +18,29 @@
     <nav class="navbar app-navbar shadow-sm mb-3 sticky-top" data-bs-theme="dark">
         <div class="container app-container d-flex flex-wrap align-items-center justify-content-between gap-2 py-1">
             <div class="d-flex align-items-center gap-2">
+                <img class="img-thumbnail w-2 h-2" src="Assets/Livro.png">
                 <span class="navbar-brand mb-0 fw-semibold text-white">Lista de livros</span>
             </div>
-            <button class="btn btn-primary" id="botao">+ Adicionar livro</button>
+            <a href="add.html" class="btn btn-primary" id="botao">+ Adicionar livro</a>
         </div>
     </nav>
+
+    <div class="container app-container pb-3">
+        <form class="mb-2">
+            <label for="nome" class="form-label fw-medium">Digite a série buscada:</label>
+            <div class="d-flex flex-column flex-sm-row gap-2">
+                <input type="text" class="form-control" id="nome" placeholder="Ex.: Percy Jackson">
+                <button class="btn btn-primary flex-shrink-0" type="button" id="clicar">Pesquisar</button>
+            </div>
+        </form>
+    </div>
 
     <main class="container app-container pb-4">
         <div id="listar"></div>
     </main>
 
-    <script src="device.js"></script>
-    <script src="fetch.js"></script>
+    <script src="js/device.js"></script>
+    <script src="js/fetch.js"></script>
 </body>
 
 </html>
